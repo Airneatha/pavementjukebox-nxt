@@ -42,9 +42,64 @@ export default function Home() {
   };
 
   const handleAddToCollection = (track: Track) => {
-    if (!collection.find((t) => t.id === track.id)) {
+    const isInCollection = collection.some((t) => t.id === track.id);
+    if (!isInCollection) {
       setCollection([...collection, track]);
     }
+  };
+
+  // Determine which view to show
+  const renderContent = () => {
+    if (isLoading) {
+      return (
+        <div className="flex flex-col items-center justify-center py-16">
+          <Disc3 className="text-accent animate-spin" size={48} />
+          <p className="mt-4 text-zinc-500 font-mono">Searching the archives...</p>
+        </div>
+      );
+    }
+
+    if (hasSearched && tracks.length === 0) {
+      return (
+        <div className="flex flex-col items-center justify-center py-16 text-center">
+          <Disc3 className="text-zinc-700" size={48} />
+          <p className="mt-4 text-zinc-500">No tracks found. Try a different search.</p>
+        </div>
+      );
+    }
+
+    if (!hasSearched) {
+      return (
+        <div className="flex flex-col items-center justify-center py-16 text-center">
+          <div className="w-20 h-20 bg-card border border-border rounded-full flex items-center justify-center mb-6">
+            <Disc3 className="text-accent" size={40} />
+          </div>
+          <h2 className="text-xl font-medium text-foreground mb-2">
+            Welcome to PavementJukebox
+          </h2>
+          <p className="text-zinc-500 max-w-md">
+            Search for your favorite tracks, artists, or albums. Your music, after hours.
+          </p>
+        </div>
+      );
+    }
+
+    return (
+      <section>
+        <div className="flex items-center gap-2 mb-4">
+          <h2 className="text-lg font-medium text-foreground">Search Results</h2>
+          <span className="text-xs text-zinc-500 font-mono">({tracks.length})</span>
+        </div>
+        <TrackList
+          tracks={tracks}
+          isPlaying={isPlaying}
+          currentTrack={currentTrack}
+          onPlay={handlePlay}
+          onPause={handlePause}
+          onAdd={handleAddToCollection}
+        />
+      </section>
+    );
   };
 
   return (
@@ -58,44 +113,7 @@ export default function Home() {
         </section>
 
         {/* Results or Empty State */}
-        {isLoading ? (
-          <div className="flex flex-col items-center justify-center py-16">
-            <Disc3 className="text-accent animate-spin" size={48} />
-            <p className="mt-4 text-zinc-500 font-mono">Searching the archives...</p>
-          </div>
-        ) : hasSearched && tracks.length === 0 ? (
-          <div className="flex flex-col items-center justify-center py-16 text-center">
-            <Disc3 className="text-zinc-700" size={48} />
-            <p className="mt-4 text-zinc-500">No tracks found. Try a different search.</p>
-          </div>
-        ) : !hasSearched ? (
-          <div className="flex flex-col items-center justify-center py-16 text-center">
-            <div className="w-20 h-20 bg-card border border-border rounded-full flex items-center justify-center mb-6">
-              <Disc3 className="text-accent" size={40} />
-            </div>
-            <h2 className="text-xl font-medium text-foreground mb-2">
-              Welcome to PavementJukebox
-            </h2>
-            <p className="text-zinc-500 max-w-md">
-              Search for your favorite tracks, artists, or albums. Your music, after hours.
-            </p>
-          </div>
-        ) : (
-          <section>
-            <div className="flex items-center gap-2 mb-4">
-              <h2 className="text-lg font-medium text-foreground">Search Results</h2>
-              <span className="text-xs text-zinc-500 font-mono">({tracks.length})</span>
-            </div>
-            <TrackList
-              tracks={tracks}
-              isPlaying={isPlaying}
-              currentTrack={currentTrack}
-              onPlay={handlePlay}
-              onPause={handlePause}
-              onAdd={handleAddToCollection}
-            />
-          </section>
-        )}
+        {renderContent()}
       </main>
 
       {/* Audio Player */}

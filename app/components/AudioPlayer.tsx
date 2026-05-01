@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import Image from "next/image";
 import { Track } from "./TrackCard";
 import { SkipBack, SkipForward, Play, Pause, Volume2 } from "lucide-react";
 
@@ -52,7 +53,7 @@ export default function AudioPlayer({
   };
 
   const handleSeek = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const time = parseFloat(e.target.value);
+    const time = Number.parseFloat(e.target.value);
     if (audioRef.current) {
       audioRef.current.currentTime = time;
       setProgress(time);
@@ -79,17 +80,22 @@ export default function AudioPlayer({
           onTimeUpdate={handleTimeUpdate}
           onEnded={() => onPause()}
           autoPlay={isPlaying}
-        />
+        >
+          <track kind="captions" />
+        </audio>
 
         {/* Player UI */}
         <div className="flex items-center gap-4">
           {/* Track Info */}
           <div className="flex items-center gap-3 w-1/3">
-            <img
-              src={currentTrack.albumCover || "/placeholder-album.png"}
-              alt={currentTrack.album}
-              className="w-12 h-12 object-cover rounded"
-            />
+            <div className="w-12 h-12 relative flex-shrink-0">
+              <Image
+                src={currentTrack.albumCover || "/placeholder-album.png"}
+                alt={currentTrack.album}
+                fill
+                className="object-cover rounded"
+              />
+            </div>
             <div className="min-w-0">
               <h4 className="text-sm font-medium text-foreground truncate">
                 {currentTrack.title}
@@ -149,7 +155,7 @@ export default function AudioPlayer({
               max={1}
               step={0.1}
               value={volume}
-              onChange={(e) => setVolume(parseFloat(e.target.value))}
+              onChange={(e) => setVolume(Number.parseFloat(e.target.value))}
               className="w-20 h-1 bg-zinc-700 rounded-full appearance-none cursor-pointer [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:w-3 [&::-webkit-slider-thumb]:h-3 [&::-webkit-slider-thumb]:bg-accent [&::-webkit-slider-thumb]:rounded-full"
             />
           </div>

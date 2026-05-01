@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { Play, Pause, Plus } from "lucide-react";
 
 export interface Track {
@@ -40,11 +41,14 @@ export default function TrackCard({
     <div className="flex items-center gap-4 p-3 bg-card border border-border rounded-lg hover:bg-card-hover transition-colors group">
       {/* Album Cover */}
       <div className="relative w-14 h-14 flex-shrink-0">
-        <img
-          src={track.albumCover || "/placeholder-album.png"}
-          alt={track.album}
-          className="w-full h-full object-cover rounded-md"
-        />
+        <div className="relative w-full h-full">
+          <Image
+            src={track.albumCover || "/placeholder-album.png"}
+            alt={track.album}
+            fill
+            className="object-cover rounded-md"
+          />
+        </div>
         <button
           onClick={() => (isCurrentTrack && isPlaying ? onPause() : onPlay(track))}
           className="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center rounded-md"

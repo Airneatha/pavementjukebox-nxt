@@ -1,7 +1,6 @@
 "use client";
 
-import { Track } from "./TrackCard";
-import TrackCard from "./TrackCard";
+import TrackCard, { Track } from "./TrackCard";
 
 interface TrackListProps {
   readonly tracks: Track[];
